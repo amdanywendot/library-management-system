@@ -1,0 +1,2 @@
+// Placeholder React entrypoint
+export {};
