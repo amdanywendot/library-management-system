@@ -6,3 +6,22 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Space {
+  id       Int       @id @default(autoincrement())
+  name     String
+  capacity Int
+  location String
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  spaceId   Int
+  userId    Int      // TODO: add User relation once auth module merges
+  startTime DateTime
+  endTime   DateTime
+  status    String   @default("confirmed")
+
+  space Space @relation(fields: [spaceId], references: [id])
+}

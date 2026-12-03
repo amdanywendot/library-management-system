@@ -1,3 +1,5 @@
+import SpaceBookingPage from './pages/SpaceBookingPage';
+
 export default function App() {
-  return null;
+  return <SpaceBookingPage />;
 }
