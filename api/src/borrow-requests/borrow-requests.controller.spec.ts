@@ -157,4 +157,38 @@ describe('BorrowRequestsController (HTTP integration)', () => {
     expect(returnRes.body.fineAmount).toBeGreaterThanOrEqual(3);
     expect(returnRes.body.isOverdue).toBe(true);
   });
+
+  it('supports optional query filters on GET /borrow-requests with ValidationPipe transform', async () => {
+    await request(app.getHttpServer())
+      .post('/borrow-requests')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
+      .send({ bookId: 42 })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/borrow-requests')
+      .set('x-test-user-id', '2')
+      .set('x-test-role', 'member')
+      .send({ bookId: 43 })
+      .expect(201);
+
+    const adminFiltered = await request(app.getHttpServer())
+      .get('/borrow-requests?userId=2')
+      .set('x-test-user-id', '99')
+      .set('x-test-role', 'admin')
+      .expect(200);
+
+    expect(adminFiltered.body).toHaveLength(1);
+    expect(adminFiltered.body[0].userId).toBe(2);
+
+    const memberAll = await request(app.getHttpServer())
+      .get('/borrow-requests')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
+      .expect(200);
+
+    expect(memberAll.body).toHaveLength(1);
+    expect(memberAll.body[0].userId).toBe(1);
+  });
 });

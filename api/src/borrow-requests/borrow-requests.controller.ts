@@ -3,20 +3,19 @@ import {
   Controller,
   Get,
   Param,
-  ParseEnumPipe,
   ParseIntPipe,
   Patch,
   Post,
   Query,
   Req,
 } from '@nestjs/common';
-import { BorrowRequestStatus } from '@prisma/client';
 import {
   BorrowRequestsService,
   RequestUser,
 } from './borrow-requests.service';
 import { CheckoutBorrowRequestDto } from './dto/checkout-borrow-request.dto';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
+import { ListBorrowRequestsQueryDto } from './dto/list-borrow-requests-query.dto';
 import { RejectBorrowRequestDto } from './dto/reject-borrow-request.dto';
 
 @Controller('borrow-requests')
@@ -32,15 +31,9 @@ export class BorrowRequestsController {
   }
 
   @Get()
-  findAll(
-    @Req() req: any,
-    @Query('userId', new ParseIntPipe({ optional: true })) userId?: number,
-    @Query('bookId', new ParseIntPipe({ optional: true })) bookId?: number,
-    @Query('status', new ParseEnumPipe(BorrowRequestStatus, { optional: true }))
-    status?: BorrowRequestStatus,
-  ) {
+  findAll(@Req() req: any, @Query() query: ListBorrowRequestsQueryDto) {
     const user = this.resolveUser(req);
-    return this.borrowRequestsService.findAll(user, { userId, bookId, status });
+    return this.borrowRequestsService.findAll(user, query);
   }
 
   @Get('me')
