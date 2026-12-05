@@ -25,3 +25,26 @@ model Booking {
 
   space Space @relation(fields: [spaceId], references: [id])
 }
+
+enum BorrowRequestStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  REJECTED
+  CANCELLED
+}
+
+model BorrowRequest {
+  id          Int                 @id @default(autoincrement())
+  userId      Int                 // TODO: add User relation once auth module merges
+  bookId      Int                 // TODO: add Book relation once books module merges
+  status      BorrowRequestStatus @default(REQUESTED)
+  requestedAt DateTime            @default(now())
+  approvedAt  DateTime?
+  borrowedAt  DateTime?
+  dueDate     DateTime?
+  returnedAt  DateTime?
+  fineAmount  Float               @default(0)
+  notes       String?
+}
