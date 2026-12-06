@@ -1,7 +1,8 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { BorrowRequestStatus } from '@prisma/client';
 import * as request from 'supertest';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PrismaService } from '../prisma/prisma.service';
 import { BorrowRequestsModule } from './borrow-requests.module';
@@ -74,6 +75,11 @@ describe('BorrowRequestsController (HTTP integration)', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(mockPrisma)
+      .overrideGuard(JwtAuthGuard)
+      .useValue({
+        canActivate: (ctx: ExecutionContext) =>
+          Boolean(ctx.switchToHttp().getRequest().user),
+      })
       .compile();
 
     app = moduleRef.createNestApplication();
