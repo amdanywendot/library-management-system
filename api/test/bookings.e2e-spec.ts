@@ -1,7 +1,8 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { JwtAuthGuard } from '../src/auth/jwt-auth.guard';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 describe('Bookings & Spaces (e2e)', () => {
@@ -109,6 +110,11 @@ describe('Bookings & Spaces (e2e)', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(mockPrisma)
+      .overrideGuard(JwtAuthGuard)
+      .useValue({
+        canActivate: (ctx: ExecutionContext) =>
+          Boolean(ctx.switchToHttp().getRequest().user),
+      })
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -189,12 +195,16 @@ describe('Bookings & Spaces (e2e)', () => {
     // Missing required fields -> 400
     await request(app.getHttpServer())
       .post('/bookings')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
       .send({ spaceId: 1 })
       .expect(400);
 
     // endTime <= startTime -> 400
     await request(app.getHttpServer())
       .post('/bookings')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
       .send({
         spaceId: 1,
         startTime: '2026-12-10T12:00:00.000Z',
@@ -205,6 +215,8 @@ describe('Bookings & Spaces (e2e)', () => {
     // Non-existent space -> 404
     await request(app.getHttpServer())
       .post('/bookings')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
       .send({
         spaceId: 999,
         startTime: '2026-12-10T10:00:00.000Z',

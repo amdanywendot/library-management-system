@@ -1,4 +1,4 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { BorrowRequestStatus } from '@prisma/client';
 import * as request from 'supertest';
@@ -145,6 +145,13 @@ describe('Auth & Role Checks (e2e)', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(mockPrisma)
+      .overrideGuard(JwtAuthGuard)
+      .useValue({
+        canActivate: (ctx: ExecutionContext) => {
+          const req = ctx.switchToHttp().getRequest();
+          return Boolean(req.user);
+        },
+      })
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -172,27 +179,24 @@ describe('Auth & Role Checks (e2e)', () => {
     await app?.close();
   });
 
-  it('documents current placeholder auth module state (no /auth/register or /auth/login routes yet)', async () => {
-    // Once Backend Lead implements AuthModule/JwtAuthGuard/RolesGuard, replace these
-    // checks with real JWT register/login and 401 unauthorized token tests.
+  it('exposes auth module exports and enforces unauthenticated rejection on protected routes', async () => {
     expect(AuthModule).toBeDefined();
     expect(JwtAuthGuard).toBeDefined();
     expect(RolesGuard).toBeDefined();
     expect(ROLES_KEY).toBe('roles');
 
     await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({ email: 'reader@example.com', password: 'secret' })
-      .expect(404);
-
-    await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email: 'reader@example.com', password: 'secret' })
-      .expect(404);
+      .post('/bookings')
+      .send({
+        spaceId: 1,
+        startTime: '2026-12-10T10:00:00.000Z',
+        endTime: '2026-12-10T11:00:00.000Z',
+      })
+      .expect(403);
   });
 
-  it('forbids members and default unauthenticated fallback user from admin borrow-request transitions', async () => {
-    // Default fallback user (req.user undefined -> { id: 1, role: 'member' })
+  it('forbids members and unauthenticated requests from admin borrow-request transitions', async () => {
+    // Unauthenticated request (no req.user) -> rejected by guard
     await request(app.getHttpServer())
       .patch('/borrow-requests/1/approve')
       .expect(403);
