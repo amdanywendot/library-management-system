@@ -20,6 +20,7 @@ pnpm-debug.log*
 
 # Coverage & testing
 coverage/
+supabase/.temp/
 
 # OS & Editor files
 .DS_Store

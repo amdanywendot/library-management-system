@@ -8,7 +8,17 @@ export interface JwtPayload {
   role: string;
 }
 
-export const JWT_SECRET_FALLBACK = 'dev-jwt-secret-change-in-production';
+const JWT_SECRET_FALLBACK = 'dev-jwt-secret-change-in-production';
+
+export function getJwtSecret(): string {
+  if (process.env.JWT_SECRET) {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be set in production');
+  }
+  return JWT_SECRET_FALLBACK;
+}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -16,7 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET || JWT_SECRET_FALLBACK,
+      secretOrKey: getJwtSecret(),
     });
   }
 

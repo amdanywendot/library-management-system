@@ -4,14 +4,14 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { JWT_SECRET_FALLBACK, JwtStrategy } from './jwt.strategy';
+import { getJwtSecret, JwtStrategy } from './jwt.strategy';
 import { RolesGuard } from './roles.guard';
 
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
-      secret: process.env.JWT_SECRET || JWT_SECRET_FALLBACK,
+      secret: getJwtSecret(),
       signOptions: { expiresIn: '7d' },
     }),
   ],
