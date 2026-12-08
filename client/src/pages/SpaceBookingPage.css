@@ -1,9 +1,8 @@
 .space-booking-page {
-  max-width: 1024px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 2rem 1.25rem;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #1f2937;
+  padding: 2.75rem 1.5rem;
+  color: #23332d;
 }
 
 .space-booking-header {
@@ -17,17 +16,17 @@
 
 .space-booking-header h1 {
   margin: 0 0 0.25rem;
-  font-size: 1.75rem;
+  font-size: 2.4rem;
 }
 
 .subtitle {
   margin: 0;
-  color: #4b5563;
+  color: #718078;
 }
 
 .user-badge {
-  background: #eef2ff;
-  color: #3730a3;
+  background: #e8eee8;
+  color: #2f6651;
   padding: 0.4rem 0.75rem;
   border-radius: 999px;
   font-size: 0.875rem;
@@ -61,11 +60,11 @@
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 1.25rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  background: #fff;
+  border: 1px solid #e4e8e1;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(35, 51, 45, 0.04);
 }
 
 .card h2 {
@@ -85,34 +84,34 @@
 .space-item {
   width: 100%;
   text-align: left;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  background: #fbfcf9;
+  border: 1px solid #e4e8e1;
+  border-radius: 11px;
   padding: 0.85rem 1rem;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .space-item:hover {
-  border-color: #6366f1;
+  border-color: #8eaa96;
 }
 
 .space-item.selected {
-  background: #eef2ff;
-  border-color: #4f46e5;
+  background: #e8eee8;
+  border-color: #2f6651;
 }
 
 .space-item-title {
   font-weight: 600;
   margin-bottom: 0.25rem;
-  color: #111827;
+  color: #23332d;
 }
 
 .space-item-meta {
   display: flex;
   justify-content: space-between;
   font-size: 0.875rem;
-  color: #4b5563;
+  color: #718078;
 }
 
 .booking-form {
@@ -131,18 +130,21 @@
 
 .form-field input,
 .form-field select {
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  min-height: 46px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #dfe5dc;
+  border-radius: 9px;
   font-size: 0.95rem;
+  background: #fcfdfa;
+  color: #23332d;
 }
 
 .btn-primary {
-  background: #4f46e5;
+  background: #2f6651;
   color: #ffffff;
   border: none;
-  border-radius: 6px;
-  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -153,10 +155,14 @@
   cursor: not-allowed;
 }
 
+.btn-primary:hover:not(:disabled) {
+  background: #193d33;
+}
+
 .space-schedule {
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #e4e8e1;
 }
 
 .space-schedule h3 {
@@ -168,7 +174,7 @@
   margin: 0;
   padding-left: 1.2rem;
   font-size: 0.875rem;
-  color: #4b5563;
+  color: #718078;
 }
 
 .booking-list {
@@ -187,8 +193,9 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.85rem 1rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border: 1px solid #e4e8e1;
+  border-radius: 11px;
+  background: #fff;
 }
 
 .booking-time {
@@ -218,7 +225,7 @@
 
 .status-cancelled {
   background: #f3f4f6;
-  color: #6b7280;
+  color: #718078;
 }
 
 .btn-cancel {
