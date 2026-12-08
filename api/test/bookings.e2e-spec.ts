@@ -150,6 +150,90 @@ describe('Bookings & Spaces (e2e)', () => {
     await request(app.getHttpServer()).get('/spaces/999').expect(404);
   });
 
+  it('scopes member booking lists to the authenticated user', async () => {
+    const first = await request(app.getHttpServer())
+      .post('/bookings')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
+      .send({
+        spaceId: 1,
+        startTime: '2026-12-10T10:00:00.000Z',
+        endTime: '2026-12-10T11:00:00.000Z',
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/bookings')
+      .set('x-test-user-id', '2')
+      .set('x-test-role', 'member')
+      .send({
+        spaceId: 1,
+        startTime: '2026-12-10T11:00:00.000Z',
+        endTime: '2026-12-10T12:00:00.000Z',
+      })
+      .expect(201);
+
+    const response = await request(app.getHttpServer())
+      .get('/bookings?userId=2&spaceId=1')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
+      .expect(200);
+
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0].id).toBe(first.body.id);
+    expect(response.body[0].userId).toBe(1);
+  });
+
+  it('serves authenticated personal, space, and admin booking views', async () => {
+    const ownBooking = await request(app.getHttpServer())
+      .post('/bookings')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
+      .send({
+        spaceId: 1,
+        startTime: '2026-12-12T10:00:00.000Z',
+        endTime: '2026-12-12T11:00:00.000Z',
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/bookings')
+      .set('x-test-user-id', '2')
+      .set('x-test-role', 'member')
+      .send({
+        spaceId: 1,
+        startTime: '2026-12-12T11:00:00.000Z',
+        endTime: '2026-12-12T12:00:00.000Z',
+      })
+      .expect(201);
+
+    const personal = await request(app.getHttpServer())
+      .get('/bookings/me')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
+      .expect(200);
+
+    expect(personal.body).toHaveLength(1);
+    expect(personal.body[0].id).toBe(ownBooking.body.id);
+
+    const bySpace = await request(app.getHttpServer())
+      .get('/bookings/space/1')
+      .set('x-test-user-id', '1')
+      .set('x-test-role', 'member')
+      .expect(200);
+
+    expect(bySpace.body).toHaveLength(2);
+    expect(bySpace.body.every((booking) => booking.space.id === 1)).toBe(true);
+
+    const allBookings = await request(app.getHttpServer())
+      .get('/bookings?spaceId=1')
+      .set('x-test-user-id', '99')
+      .set('x-test-role', 'admin')
+      .expect(200);
+
+    expect(allBookings.body).toHaveLength(2);
+  });
+
   it('creates bookings, rejects overlapping conflicts with 409, and allows back-to-back slots', async () => {
     const first = await request(app.getHttpServer())
       .post('/bookings')
@@ -191,7 +275,7 @@ describe('Bookings & Spaces (e2e)', () => {
     expect(backToBack.body.id).not.toBe(first.body.id);
   });
 
-  it('validates booking payloads and time windows', async () => {
+  it('validates booking query parameters, payloads, and time windows', async () => {
     // Missing required fields -> 400
     await request(app.getHttpServer())
       .post('/bookings')

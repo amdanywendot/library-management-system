@@ -322,6 +322,10 @@ describe('BorrowRequestsService', () => {
       expect(prisma.borrowRequest.findMany).toHaveBeenCalledWith({
         where: { userId: memberUser.id },
         orderBy: { requestedAt: 'desc' },
+        include: {
+          book: { select: { id: true, title: true, author: true, isbn: true } },
+          user: { select: { id: true, name: true, email: true } },
+        },
       });
     });
   });
