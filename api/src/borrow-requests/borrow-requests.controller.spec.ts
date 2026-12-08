@@ -1,7 +1,7 @@
 import { ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { BorrowRequestStatus } from '@prisma/client';
-import * as request from 'supertest';
+import request = require('supertest');
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PrismaService } from '../prisma/prisma.service';
