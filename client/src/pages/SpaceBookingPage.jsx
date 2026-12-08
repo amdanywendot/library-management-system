@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { apiRequest } from '../api.js';
 import './SpaceBookingPage.css';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:3000';
-
-// TODO: replace with real auth context once auth module merges
-const MOCK_USER = { id: 1, role: 'member' };
 
 function toLocalDateTimeInputValue(date) {
   const pad = (value) => String(value).padStart(2, '0');
@@ -35,15 +30,13 @@ function formatDateTime(isoString) {
 }
 
 export default function SpaceBookingPage() {
-  // TODO: pull currentUser from real auth context once auth module merges
-  const currentUser = MOCK_USER;
-
   const defaultRange = getDefaultTimeRange();
 
   const [spaces, setSpaces] = useState([]);
   const [selectedSpaceId, setSelectedSpaceId] = useState('');
   const [userBookings, setUserBookings] = useState([]);
   const [spaceBookings, setSpaceBookings] = useState([]);
+  const [spaceScheduleError, setSpaceScheduleError] = useState('');
 
   const [startTime, setStartTime] = useState(defaultRange.startTime);
   const [endTime, setEndTime] = useState(defaultRange.endTime);
@@ -58,11 +51,7 @@ export default function SpaceBookingPage() {
   const fetchSpaces = useCallback(async () => {
     setLoadingSpaces(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/spaces`);
-      if (!response.ok) {
-        throw new Error('Failed to load study spaces');
-      }
-      const data = await response.json();
+      const data = await apiRequest('/spaces');
       setSpaces(data);
       if (data.length > 0) {
         setSelectedSpaceId((prev) => (prev ? prev : String(data[0].id)));
@@ -77,37 +66,27 @@ export default function SpaceBookingPage() {
   const fetchUserBookings = useCallback(async () => {
     setLoadingBookings(true);
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/bookings?userId=${currentUser.id}`,
-      );
-      if (!response.ok) {
-        throw new Error('Failed to load your bookings');
-      }
-      const data = await response.json();
+      const data = await apiRequest('/bookings/me');
       setUserBookings(data);
     } catch (err) {
       setError(err.message || 'Unable to load your bookings');
     } finally {
       setLoadingBookings(false);
     }
-  }, [currentUser.id]);
+  }, []);
 
   const fetchSpaceBookings = useCallback(async (spaceId) => {
     if (!spaceId) {
       setSpaceBookings([]);
+      setSpaceScheduleError('');
       return;
     }
+    setSpaceScheduleError('');
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/bookings?spaceId=${spaceId}`,
-      );
-      if (!response.ok) {
-        return;
-      }
-      const data = await response.json();
+      const data = await apiRequest(`/bookings/space/${spaceId}`);
       setSpaceBookings(data.filter((b) => b.status === 'confirmed'));
-    } catch {
-      // Non-blocking preview of space schedule
+    } catch (err) {
+      setSpaceScheduleError(err.message || 'Unable to load the space schedule.');
     }
   }, []);
 
@@ -144,23 +123,14 @@ export default function SpaceBookingPage() {
 
     setSubmitting(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/bookings`, {
+      await apiRequest('/bookings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           spaceId: Number(selectedSpaceId),
           startTime: startDate.toISOString(),
           endTime: endDate.toISOString(),
         }),
       });
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const message = Array.isArray(payload.message)
-          ? payload.message.join(', ')
-          : payload.message || 'Could not create booking';
-        throw new Error(message);
-      }
 
       setSuccessMessage('Space booked successfully.');
       await Promise.all([
@@ -180,17 +150,9 @@ export default function SpaceBookingPage() {
     setCancellingId(bookingId);
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/bookings/${bookingId}/cancel`,
-        {
-          method: 'PATCH',
-        },
-      );
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(payload.message || 'Could not cancel booking');
-      }
+      await apiRequest(`/bookings/${bookingId}/cancel`, {
+        method: 'PATCH',
+      });
 
       setSuccessMessage('Booking cancelled.');
       await Promise.all([
@@ -218,9 +180,7 @@ export default function SpaceBookingPage() {
             bookings.
           </p>
         </div>
-        <div className="user-badge">
-          Signed in as Member #{currentUser.id} ({currentUser.role})
-        </div>
+        <div className="user-badge">Your authenticated bookings</div>
       </header>
 
       {error && (
@@ -321,7 +281,7 @@ export default function SpaceBookingPage() {
             <div className="space-schedule">
               <h3>Confirmed Slots for {selectedSpace.name}</h3>
               {spaceBookings.length === 0 ? (
-                <p className="muted">No confirmed bookings yet.</p>
+                <p className="muted">{spaceScheduleError || 'No confirmed bookings yet.'}</p>
               ) : (
                 <ul className="schedule-list">
                   {spaceBookings.map((booking) => (

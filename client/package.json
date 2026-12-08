@@ -2,6 +2,9 @@
   "name": "library-management-client",
   "version": "0.0.1",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +12,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "axios": "^1.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
