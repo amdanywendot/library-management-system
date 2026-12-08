@@ -13,6 +13,7 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { ListBookingsQueryDto } from './dto/list-bookings-query.dto';
 
 @Controller('bookings')
 @UseGuards(JwtAuthGuard)
@@ -27,17 +28,16 @@ export class BookingsController {
   @Get()
   findAll(
     @Req() req: any,
-    @Query('userId', new ParseIntPipe({ optional: true })) userId?: number,
-    @Query('spaceId', new ParseIntPipe({ optional: true })) spaceId?: number,
+    @Query() query: ListBookingsQueryDto,
   ) {
-    if (userId === undefined && spaceId === undefined) {
-      if (req.user.role === 'admin') {
-        return this.bookingsService.findAll({});
-      }
-      return this.bookingsService.findAll({ userId: req.user.id });
+    if (req.user.role !== 'admin') {
+      return this.bookingsService.findAll({
+        userId: req.user.id,
+        spaceId: query.spaceId,
+      });
     }
 
-    return this.bookingsService.findAll({ userId, spaceId });
+    return this.bookingsService.findAll(query);
   }
 
   @Get('me')

@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { BorrowRequest, BorrowRequestStatus } from '@prisma/client';
+import { BorrowRequest, BorrowRequestStatus, Book, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CheckoutBorrowRequestDto } from './dto/checkout-borrow-request.dto';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
@@ -25,6 +25,8 @@ export interface BorrowRequestFilters {
 export interface BorrowRequestWithFine extends BorrowRequest {
   isOverdue: boolean;
   accruedFine: number;
+  book?: Pick<Book, 'id' | 'title' | 'author' | 'isbn'>;
+  user?: Pick<User, 'id' | 'name' | 'email'>;
 }
 
 export const DEFAULT_LOAN_DAYS = 14;
@@ -111,6 +113,10 @@ export class BorrowRequestsService {
     const requests = await this.prisma.borrowRequest.findMany({
       where,
       orderBy: { requestedAt: 'desc' },
+      include: {
+        book: { select: { id: true, title: true, author: true, isbn: true } },
+        user: { select: { id: true, name: true, email: true } },
+      },
     });
 
     return requests.map((request) => this.enrichWithFine(request));
